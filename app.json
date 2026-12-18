@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Meniu pe buget",
+    "slug": "meniu-pe-buget",
+    "scheme": "meniupebuget",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "ro.meniupebuget.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Aplicația folosește camera ca să fotografiezi mâncarea și să-i calculeze caloriile."
+      }
+    },
+    "android": {
+      "package": "ro.meniupebuget.app",
+      "permissions": ["android.permission.CAMERA"],
+      "adaptiveIcon": {
+        "backgroundColor": "#1d4a2a",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      ["expo-camera", { "cameraPermission": "Aplicația folosește camera ca să fotografiezi mâncarea și să-i calculeze caloriile.", "recordAudioAndroid": false }]
+    ]
+  }
+}
