@@ -45,6 +45,16 @@ export const FOODS: Record<string, Food> = {
   banane: { n: 'Banane', k: 89, p: 1.1, cb: 23, gr: 0.3, pr: 7.5, g: 'fru', s: 'banana', c: '#f5d33f', kw: 'banana banane fructe' },
   portocale: { n: 'Portocale', k: 47, p: 0.9, cb: 12, gr: 0.1, pr: 7, g: 'fru', s: 'orange', c: '#f39a1e', kw: 'portocala portocale fructe' },
   fructe: { n: 'Fructe de pădure congelate', k: 45, p: 0.8, cb: 10, gr: 0.3, pr: 22, g: 'fru', s: 'berries', c: '#5b2a6e', kw: 'fructe padure afine' },
+  carnetoc: { n: 'Carne tocată porc și vită', k: 250, p: 17, cb: 0, gr: 20, pr: 34, g: 'car', s: 'meat', c: '#8a4b3a', kw: 'carne tocata porc vita' },
+  carnepui: { n: 'Carne tocată de pui', k: 150, p: 18, cb: 0, gr: 9, pr: 26, g: 'car', s: 'meat', c: '#d9a77f', kw: 'carne tocata pui' },
+  sunca: { n: 'Șuncă presată', k: 115, p: 16, cb: 2, gr: 5, pr: 38, g: 'car', s: 'slice', c: '#e8a0a0', kw: 'sunca carne' },
+  merluciu: { n: 'File de merluciu congelat', k: 90, p: 17, cb: 0, gr: 2, pr: 32, g: 'car', s: 'fish', c: '#e9e4d8', kw: 'merluciu peste' },
+  cascaval: { n: 'Cașcaval', k: 350, p: 25, cb: 1, gr: 27, pr: 42, g: 'lac', s: 'chunks', c: '#f6d36b', kw: 'cascaval branza lactate' },
+  telemea: { n: 'Telemea de vacă', k: 270, p: 17, cb: 1, gr: 22, pr: 30, g: 'lac', s: 'cottage', c: '#fbfbf4', kw: 'telemea branza lactate' },
+  smantana: { n: 'Smântână 12%', k: 135, p: 3, cb: 4, gr: 12, pr: 16, g: 'gra', s: 'dollop', c: '#fbf8ee', kw: 'smantana lactate' },
+  painealba: { n: 'Pâine albă', k: 260, p: 8.5, cb: 50, gr: 3, pr: 8, g: 'cer', s: 'slice', c: '#d9a865', kw: 'paine' },
+  mazare: { n: 'Mazăre congelată', k: 80, p: 5, cb: 13, gr: 0.4, pr: 12, g: 'veg', s: 'beans', c: '#7cb342', kw: 'mazare' },
+  rosiiP: { n: 'Roșii proaspete', k: 18, p: 0.9, cb: 3.9, gr: 0.2, pr: 10, g: 'veg', s: 'sauce', c: '#e0402e', kw: 'rosii tomate' },
   ulei: { n: 'Ulei de floarea-soarelui', k: 884, p: 0, cb: 0, gr: 100, pr: 9, g: 'oil', s: '', c: '', kw: 'ulei' },
   untar: { n: 'Unt de arahide', k: 600, p: 25, cb: 20, gr: 50, pr: 32, g: 'gra', s: 'dollop', c: '#b0773c', kw: 'unt arahide' },
   arahide: { n: 'Arahide prăjite', k: 570, p: 26, cb: 16, gr: 49, pr: 22, g: 'gra', s: 'beans', c: '#c98d4c', kw: 'arahide alune' },
@@ -59,33 +69,36 @@ export type Template = [string, [string, number][]];
 
 export const TEMPLATES: Record<Slot, Template[]> = {
   mic: [
-    ['Terci de ovăz cu lapte, banană și unt de arahide', [['ovaz', 60], ['lapte', 200], ['banane', 100], ['untar', 15]]],
-    ['Omletă din 3 ouă cu legume și pâine', [['oua', 165], ['legume', 150], ['paine', 60], ['ulei', 5]]],
-    ['Brânză de vaci cu iaurt, măr și ovăz', [['branza', 150], ['iaurt', 150], ['mere', 150], ['ovaz', 30]]],
-    ['Mămăliguță cu brânză de vaci, ou și iaurt', [['malai', 60], ['branza', 120], ['oua', 55], ['iaurt', 100]]],
-    ['Griș cu lapte și fructe de pădure', [['gris', 60], ['lapte', 250], ['fructe', 100], ['seminte', 10]]],
+    ['Omletă cu cașcaval și pâine', [['oua', 165], ['cascaval', 30], ['painealba', 60], ['ulei', 5]]],
+    ['Sandviș cu șuncă, cașcaval și roșie', [['painealba', 80], ['sunca', 50], ['cascaval', 25], ['rosiiP', 100]]],
+    ['Ochiuri cu telemea și roșii', [['oua', 110], ['telemea', 50], ['rosiiP', 150], ['painealba', 50], ['ulei', 5]]],
+    ['Iaurt cu fulgi de ovăz și banană', [['iaurt', 250], ['ovaz', 40], ['banane', 100]]],
+    ['Mămăliguță cu brânză și smântână', [['malai', 70], ['telemea', 50], ['smantana', 40]]],
+    ['Brânză de vaci cu smântână și pâine', [['branza', 200], ['smantana', 30], ['painealba', 50], ['rosiiP', 100]]],
   ],
   pranz: [
-    ['Tocană de linte cu morcov, ceapă și roșii, cu pâine', [['linte', 80], ['morcovi', 100], ['ceapa', 60], ['rosii', 100], ['ulei', 10], ['paine', 50]]],
-    ['Piept de pui la cuptor cu cartofi și salată de varză', [['pui', 170], ['cartofi', 300], ['varza', 200], ['ulei', 10]]],
-    ['Iahnie de fasole cu salată de varză și pâine', [['fasole', 80], ['ceapa', 60], ['varza', 150], ['ulei', 10], ['paine', 50]]],
-    ['Pulpe de pui cu orez și legume', [['pulpe', 150], ['orez', 70], ['legume', 200], ['ulei', 5]]],
-    ['Varză călită cu pui și mămăliguță', [['pulpe', 130], ['varza', 300], ['rosii', 100], ['malai', 50], ['ulei', 10]]],
+    ['Ciorbă de pui cu legume și pâine', [['pulpe', 120], ['cartofi', 150], ['morcovi', 80], ['ceapa', 50], ['smantana', 30], ['painealba', 60]]],
+    ['Pilaf cu pui și salată de varză', [['orez', 80], ['pulpe', 150], ['morcovi', 60], ['ceapa', 50], ['ulei', 10], ['varza', 150]]],
+    ['Mâncare de mazăre cu pui', [['mazare', 250], ['pulpe', 130], ['ceapa', 50], ['rosii', 100], ['ulei', 10], ['painealba', 50]]],
+    ['Piept de pui la grătar cu piure și salată de varză', [['pui', 170], ['cartofi', 300], ['lapte', 50], ['varza', 150], ['ulei', 8]]],
+    ['Ciorbă de perișoare cu pâine', [['carnetoc', 120], ['orez', 25], ['cartofi', 100], ['morcovi', 60], ['ceapa', 50], ['rosii', 100], ['painealba', 60]]],
+    ['Tocăniță de pui cu mămăliguță', [['pulpe', 150], ['ceapa', 80], ['rosii', 150], ['ulei', 8], ['malai', 60]]],
   ],
   cina: [
-    ['Paste cu ton și sos de roșii', [['paste', 70], ['ton', 120], ['rosii', 150], ['ceapa', 50], ['ulei', 5]]],
-    ['Ficăței de pui cu piure de cartofi și morcovi', [['ficat', 150], ['cartofi', 250], ['lapte', 50], ['morcovi', 100], ['ulei', 8]]],
-    ['Năut tocănit cu legume și orez', [['naut', 60], ['orez', 40], ['legume', 200], ['rosii', 100], ['ulei', 8]]],
-    ['Ouă cu cartofi la cuptor și salată de varză', [['oua', 165], ['cartofi', 200], ['varza', 150], ['ulei', 5]]],
-    ['Hrișcă cu sardine și salată de sfeclă', [['hrisca', 60], ['sardine', 90], ['sfecla', 150], ['varza', 100]]],
+    ['Paste cu carne tocată și sos de roșii', [['paste', 80], ['carnetoc', 100], ['rosii', 150], ['ceapa', 40], ['cascaval', 15]]],
+    ['Chiftele cu piure și salată de varză', [['carnetoc', 130], ['cartofi', 250], ['lapte', 50], ['ulei', 10], ['varza', 120]]],
+    ['Ouă ochiuri cu cartofi la cuptor și salată de roșii', [['oua', 110], ['cartofi', 250], ['ulei', 10], ['rosiiP', 150]]],
+    ['Merluciu la cuptor cu orez și legume', [['merluciu', 180], ['orez', 60], ['legume', 200], ['ulei', 8]]],
+    ['Chiftele de pui cu orez și salată', [['carnepui', 150], ['orez', 60], ['ulei', 8], ['rosiiP', 150], ['varza', 100]]],
+    ['Omletă cu legume și telemea', [['oua', 165], ['legume', 150], ['telemea', 30], ['painealba', 50], ['ulei', 5]]],
   ],
   gust: [
-    ['Iaurt cu măr', [['iaurt', 200], ['mere', 150]]],
+    ['Iaurt cu banană', [['iaurt', 200], ['banane', 100]]],
+    ['Un măr și o mână de arahide', [['mere', 180], ['arahide', 25]]],
+    ['Sandviș cu telemea', [['painealba', 50], ['telemea', 30], ['rosiiP', 80]]],
+    ['2 ouă fierte și o roșie', [['oua', 110], ['rosiiP', 150]]],
     ['Brânză de vaci cu banană', [['branza', 150], ['banane', 100]]],
-    ['Pâine cu unt de arahide', [['paine', 50], ['untar', 20]]],
-    ['2 ouă fierte și morcovi cruzi', [['oua', 110], ['morcovi', 150]]],
-    ['O mână de arahide și o portocală', [['arahide', 25], ['portocale', 180]]],
-    ['Chefir cu fulgi de ovăz', [['chefir', 250], ['ovaz', 30]]],
+    ['O portocală și un iaurt', [['portocale', 180], ['iaurt', 150]]],
   ],
 };
 
@@ -93,10 +106,10 @@ export const SLOT_NAME: Record<Slot, string> = { mic: 'Mic dejun', pranz: 'Prân
 
 export type GoalId = 'cut' | 'keep' | 'gain' | 'musc';
 export const GOALS: Record<GoalId, { t: string; h: string; d: string; plate: [string, number][] }> = {
-  cut: { t: 'Slăbire', h: 'Slăbești fără foame', d: 'Deficit mic, fără să flămânzești.', plate: [['pui', 150], ['varza', 200], ['morcovi', 100]] },
+  cut: { t: 'Slăbire', h: 'Slăbești fără foame', d: 'Deficit mic, fără să flămânzești.', plate: [['pui', 150], ['cartofi', 200], ['varza', 150]] },
   keep: { t: 'Menținere', h: 'Îți menții greutatea', d: 'Mănânci cât arzi, cu proteină destulă.', plate: [['orez', 70], ['pulpe', 120], ['legume', 150]] },
-  gain: { t: 'Îngrășare', h: 'Iei în greutate sănătos', d: 'Surplus sănătos, din mese în plus.', plate: [['paste', 90], ['oua', 110], ['rosii', 150]] },
-  musc: { t: 'Masă musculară', h: 'Construiești masă musculară', d: 'Surplus mic și multă proteină.', plate: [['oua', 165], ['branza', 150], ['ovaz', 60]] },
+  gain: { t: 'Îngrășare', h: 'Iei în greutate sănătos', d: 'Surplus sănătos, din mese în plus.', plate: [['paste', 90], ['carnetoc', 100], ['rosii', 150]] },
+  musc: { t: 'Masă musculară', h: 'Construiești masă musculară', d: 'Surplus mic și multă proteină.', plate: [['oua', 165], ['cascaval', 40], ['painealba', 60]] },
 };
 
 export const ACTIVITY: { v: number; t: string; d: string }[] = [
