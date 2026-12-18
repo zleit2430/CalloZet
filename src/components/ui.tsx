@@ -10,12 +10,43 @@ export const col = {
   muted: '#4a5d4f', acc: '#e8442e', sun: '#ffd23f',
 };
 
-export function Screen({ children, scroll = true, pad = true }: { children: React.ReactNode; scroll?: boolean; pad?: boolean }) {
+export function Screen({ children, scroll = true, pad = true, footer, edges = ['top'] }: { children: React.ReactNode; scroll?: boolean; pad?: boolean; footer?: React.ReactNode; edges?: ('top' | 'bottom')[] }) {
   const inner = <View style={[pad && { padding: 16, gap: 14 }]}>{children}</View>;
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: col.bg }} edges={['top']}>
-      {scroll ? <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">{inner}</ScrollView> : inner}
+    <SafeAreaView style={{ flex: 1, backgroundColor: col.bg }} edges={edges}>
+      {scroll ? <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">{inner}</ScrollView> : inner}
+      {footer}
     </SafeAreaView>
+  );
+}
+
+// Titlu de ecran cu rotița de setări în dreapta.
+export function TopBar({ title, sub, onGear }: { title: string; sub?: string; onGear: () => void }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+      <View style={{ flex: 1 }}>
+        <Text style={s.h1}>{title}</Text>
+        {sub ? <Text style={{ fontSize: 14, color: col.muted }}>{sub}</Text> : null}
+      </View>
+      <Pressable onPress={onGear} accessibilityRole="button" accessibilityLabel="Setări" hitSlop={8}
+        style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? col.line : col.panel })}>
+        <Icon name="setari" />
+      </Pressable>
+    </View>
+  );
+}
+
+// Bara de jos care deschide conversația cu nutriționistul.
+export function ChatBar({ onPress }: { onPress: () => void }) {
+  return (
+    <View style={{ paddingHorizontal: 12, paddingVertical: 8, borderTopWidth: 1, borderTopColor: col.line, backgroundColor: col.bg }}>
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Scrie-i nutriționistului"
+        style={({ pressed }) => ({ minHeight: 48, borderRadius: 24, borderWidth: 1, borderColor: col.line, backgroundColor: pressed ? col.line : col.panel, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 10 })}>
+        <Icon name="chat" color={col.band} />
+        <Text style={{ flex: 1, fontSize: 16, color: col.muted }}>Ce ai poftă să mănânci azi?</Text>
+        <Text style={{ fontSize: 13, fontWeight: '700', color: col.band }}>Nutriționist</Text>
+      </Pressable>
+    </View>
   );
 }
 
@@ -119,6 +150,9 @@ const ICONS: Record<string, string> = {
   cos: 'M3 4h2l2.4 11h10.2L20 8H6.2M9 20a1 1 0 1 0 0-.01M17 20a1 1 0 1 0 0-.01',
   profil: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6',
   camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  chat: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z',
+  setari: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
+  back: 'M15 18l-6-6 6-6',
 };
 export function Icon({ name, color = col.ink, size = 24 }: { name: keyof typeof ICONS | string; color?: string; size?: number }) {
   return (

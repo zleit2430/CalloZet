@@ -129,3 +129,64 @@ export const SWAPS: [string, string, string][] = [
   ['Piept de pui', 'Pulpe dezosate, ficăței, ouă', 'Proteină completă la preț mai mic.'],
   ['Gustări „fit” la pachet', 'Morcovi, mere, ouă fierte', 'Sățioase, fără zahăr ascuns, mult mai ieftine.'],
 ];
+
+// Prânz cumpărat din oraș: o porție, cu valori medii și preț aproximativ (lei, final 2026).
+export interface OutMeal {
+  id: string; n: string; k: number; p: number; cb: number; gr: number; pr: number;
+  ask: string[]; // ce să ceri ca să se potrivească obiectivului
+  plate: [string, number][]; // pentru ilustrație
+}
+export const OUT: OutMeal[] = [
+  { id: 'meniulzilei', n: 'Meniul zilei: ciorbă și felul doi', k: 850, p: 45, cb: 85, gr: 32, pr: 38,
+    ask: ['Alege o ciorbă de legume sau de pui, nu una cu smântână multă.', 'La felul doi ia pui sau pește la grătar cu legume sau orez, nu cartofi prăjiți.', 'Lasă desertul pentru altă zi sau împarte-l.'],
+    plate: [['pui', 150], ['orez', 70], ['legume', 120]] },
+  { id: 'shaormamica', n: 'Shaorma mică de pui, fără cartofi prăjiți', k: 620, p: 38, cb: 60, gr: 24, pr: 28,
+    ask: ['Cere porția mică.', 'Cere fără cartofi prăjiți și cu sos de usturoi puțin.', 'Pune mai multe legume: varză, roșii, castraveți.'],
+    plate: [['pulpe', 120], ['painealba', 80], ['varza', 100]] },
+  { id: 'shaormamare', n: 'Shaorma mare de pui', k: 1050, p: 55, cb: 105, gr: 45, pr: 34,
+    ask: ['Merge când ai nevoie de calorii în plus (îngrășare, masă musculară).', 'Cu toate sosurile ajunge ușor la peste 1.100 kcal.'],
+    plate: [['pulpe', 180], ['painealba', 120], ['cartofi', 120]] },
+  { id: 'salatapui', n: 'Salată cu pui la caserolă', k: 450, p: 35, cb: 20, gr: 25, pr: 26,
+    ask: ['Cere dressingul separat și pune doar jumătate.', 'Adaugă o felie de pâine dacă îți e foame repede.'],
+    plate: [['pui', 120], ['varza', 150], ['rosiiP', 100]] },
+  { id: 'wrappui', n: 'Wrap cu pui din supermarket', k: 480, p: 26, cb: 50, gr: 18, pr: 16,
+    ask: ['Uită-te pe etichetă: alege-l pe cel cu peste 20 g proteine.', 'Ia lângă el un iaurt sau un fruct ca să te țină până seara.'],
+    plate: [['pui', 90], ['painealba', 80], ['legume', 80]] },
+  { id: 'sandvis', n: 'Sandviș cu șuncă și cașcaval din supermarket', k: 420, p: 20, cb: 45, gr: 17, pr: 12,
+    ask: ['E cea mai ieftină variantă, dar ține de foame puțin.', 'Adaugă un iaurt sau o banană.'],
+    plate: [['painealba', 100], ['sunca', 50], ['cascaval', 25]] },
+  { id: 'caserolapui', n: 'Caserolă cu piept de pui și orez', k: 650, p: 45, cb: 75, gr: 16, pr: 30,
+    ask: ['Cere salată la garnitură în loc de jumătate din orez, dacă slăbești.', 'Fără sos sau cu sosul separat.'],
+    plate: [['pui', 160], ['orez', 80], ['varza', 100]] },
+  { id: 'pizzafelie', n: 'Două felii de pizza', k: 700, p: 28, cb: 85, gr: 26, pr: 18,
+    ask: ['Merge din când în când. Alege cu șuncă sau pui, nu cu salam și extra cașcaval.', 'Seara ia ceva mai ușor, cu multă proteină.'],
+    plate: [['painealba', 120], ['cascaval', 40], ['rosii', 80]] },
+];
+
+// Rețete scurte pentru felurile din meniu (cantitățile vin din meniul tău).
+export const RECIPES: Record<string, { min: number; steps: string[] }> = {
+  'Omletă cu cașcaval și pâine': { min: 10, steps: ['Bate ouăle cu un praf de sare.', 'Încălzește uleiul într-o tigaie la foc mediu și toarnă ouăle.', 'Când omleta se întărește pe margini, presară cașcavalul ras pe o jumătate.', 'Împăturește omleta și mai las-o un minut. Servește cu pâinea.'] },
+  'Sandviș cu șuncă, cașcaval și roșie': { min: 5, steps: ['Taie pâinea felii, roșia rondele.', 'Pune șunca, cașcavalul și roșia între felii.', 'Dacă vrei cald, pune-l 3-4 minute în tigaie sau la sandwich maker.'] },
+  'Ochiuri cu telemea și roșii': { min: 10, steps: ['Încălzește uleiul în tigaie și sparge ouăle.', 'Lasă-le 3-4 minute la foc mic, până se face albușul.', 'Servește cu telemea, roșii tăiate și pâine.'] },
+  'Iaurt cu fulgi de ovăz și banană': { min: 3, steps: ['Pune iaurtul într-un bol.', 'Adaugă fulgii de ovăz și banana tăiată rondele.', 'Merge și pregătit de seara, ținut la frigider.'] },
+  'Mămăliguță cu brânză și smântână': { min: 20, steps: ['Fierbe 3-4 căni de apă cu puțină sare.', 'Toarnă mălaiul în ploaie și amestecă continuu 10-15 minute.', 'Pune mămăliguța în farfurie, cu telemea sfărâmată și smântână deasupra.'] },
+  'Brânză de vaci cu smântână și pâine': { min: 5, steps: ['Amestecă brânza de vaci cu smântâna și un praf de sare.', 'Adaugă mărar sau ceapă verde dacă ai.', 'Servește cu pâine și roșii.'] },
+  'Ciorbă de pui cu legume și pâine': { min: 60, steps: ['Pune puiul la fiert în 2 litri de apă rece. Ia spuma când începe să fiarbă.', 'Adaugă ceapa și morcovii tăiați mărunt, fierbe 20 de minute.', 'Pune cartofii cubulețe și mai fierbe 15 minute.', 'Acrește cu borș sau zeamă de lămâie, potrivește de sare.', 'Servește cu smântână și pâine. Oala iese pentru 3-4 zile.'] },
+  'Pilaf cu pui și salată de varză': { min: 40, steps: ['Taie puiul bucăți și rumenește-l în ulei.', 'Adaugă ceapa și morcovul tocate și călește 5 minute.', 'Pune orezul spălat, amestecă un minut, apoi toarnă apă de două ori cât orezul.', 'Fierbe acoperit la foc mic 20 de minute.', 'Salata: varza tăiată fin, cu sare, oțet și puțin ulei.'] },
+  'Mâncare de mazăre cu pui': { min: 40, steps: ['Rumenește puiul în ulei, apoi adaugă ceapa tocată.', 'Pune mazărea congelată și un pahar de apă, fierbe 15 minute.', 'Adaugă roșiile în suc și mai lasă 10 minute.', 'Presară mărar și servește cu pâine.'] },
+  'Piept de pui la grătar cu piure și salată de varză': { min: 35, steps: ['Fierbe cartofii curățați în apă cu sare, 20 de minute.', 'Condimentează pieptul și frige-l în tigaie 5-6 minute pe fiecare parte.', 'Pisează cartofii cu laptele cald.', 'Salata: varza tăiată fin, cu sare, oțet și puțin ulei.'] },
+  'Ciorbă de perișoare cu pâine': { min: 60, steps: ['Amestecă carnea tocată cu orezul spălat, sare și piper. Fă bile mici.', 'Fierbe 2 litri de apă cu ceapa și morcovul tăiate mărunt, 15 minute.', 'Adaugă cartofii, apoi perișoarele una câte una. Fierbe 25 de minute.', 'Pune roșiile în suc și acrește cu borș. Presară leuștean.'] },
+  'Tocăniță de pui cu mămăliguță': { min: 45, steps: ['Rumenește puiul în ulei.', 'Adaugă multă ceapă tocată și călește până se înmoaie.', 'Pune roșiile, un pahar de apă, sare, boia, și fierbe 25 de minute.', 'Fă mămăliguța: mălaiul în apă clocotită cu sare, amestecat 10-15 minute.'] },
+  'Paste cu carne tocată și sos de roșii': { min: 25, steps: ['Fierbe pastele în apă cu sare, după timpul de pe pachet.', 'Rumenește carnea tocată cu ceapa, fără ulei în plus.', 'Adaugă roșiile, sare, oregano și fierbe 10 minute.', 'Amestecă sosul cu pastele și presară cașcaval ras.'] },
+  'Chiftele cu piure și salată de varză': { min: 40, steps: ['Amestecă carnea tocată cu sare, piper și puțină ceapă rasă. Formează chiftele.', 'Prăjește-le în tigaie sau coace-le 20 de minute la 200 de grade, cu mai puțin ulei.', 'Fierbe cartofii și fă piure cu laptele cald.', 'Salata: varza tăiată fin, cu sare, oțet și puțin ulei.'] },
+  'Ouă ochiuri cu cartofi la cuptor și salată de roșii': { min: 35, steps: ['Taie cartofii felii, amestecă-i cu uleiul și sare.', 'Coace-i 25-30 de minute la 200 de grade.', 'Fă ouăle ochiuri în tigaie.', 'Servește cu roșii tăiate.'] },
+  'Merluciu la cuptor cu orez și legume': { min: 35, steps: ['Pune fileurile de merluciu într-o tavă, cu sare, piper, lămâie și uleiul.', 'Coace 20 de minute la 200 de grade.', 'Fierbe orezul și legumele congelate în același timp.'] },
+  'Chiftele de pui cu orez și salată': { min: 35, steps: ['Amestecă carnea de pui cu sare, piper și usturoi. Formează chiftele mici.', 'Coace-le 20 de minute la 200 de grade sau prăjește-le cu puțin ulei.', 'Fierbe orezul.', 'Salată din roșii și varză.'] },
+  'Omletă cu legume și telemea': { min: 15, steps: ['Călește legumele congelate în ulei, 5 minute.', 'Toarnă ouăle bătute peste legume.', 'Sfărâmă telemeaua deasupra și lasă la foc mic până se întărește.'] },
+  'Iaurt cu banană': { min: 2, steps: ['Taie banana în iaurt.'] },
+  'Un măr și o mână de arahide': { min: 1, steps: ['Gata de luat la pachet.'] },
+  'Sandviș cu telemea': { min: 3, steps: ['Pâine, telemea și roșie felii.'] },
+  '2 ouă fierte și o roșie': { min: 12, steps: ['Fierbe ouăle 9-10 minute, răcește-le în apă rece.', 'Se pot face de seara pentru două zile.'] },
+  'Brânză de vaci cu banană': { min: 2, steps: ['Amestecă brânza cu banana pisată. Merge și cu scorțișoară.'] },
+  'O portocală și un iaurt': { min: 1, steps: ['Gata de luat la pachet.'] },
+};

@@ -1,8 +1,9 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Btn, Card, col, H1, P, Plate, Screen } from '@/components/ui';
-import { FOODS, SLOT_NAME } from '@/lib/foods';
+import { Btn, Card, ChatBar, col, P, Plate, Screen, TopBar } from '@/components/ui';
+import { FOODS, OUT, RECIPES, SLOT_NAME } from '@/lib/foods';
 import { eqQty, fmtQ, lei, num, options, otherMeal, parseDislike, roundQ, swapItem } from '@/lib/nutrition';
 import { today, useApp } from '@/lib/store';
 
@@ -12,9 +13,10 @@ export default function Meniu() {
   const [day, setDay] = useState(0);
   const [pick, setPick] = useState<{ i: number; j: number } | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  const [rec, setRec] = useState<number | null>(null);
   const bad = parseDislike(profile.dislike).bad;
 
-  if (!plan.length) return <Screen><P>Alege întâi un obiectiv din profil.</P></Screen>;
+  if (!plan.length) return <Screen><P>Alege întâi un obiectiv din setări.</P></Screen>;
   const ms = plan[day];
   const tot = ms.reduce((a, m) => ({ k: a.k + m.k, p: a.p + m.p, c: a.c + m.c }), { k: 0, p: 0, c: 0 });
   const over = tot.c > profile.budget;
@@ -23,7 +25,7 @@ export default function Meniu() {
     const m = ms[i];
     await addEntry(today(), {
       slot: m.slot, name: m.name, src: 'meniu', k: m.k, p: m.p, cb: m.cb, gr: m.gr,
-      items: m.items.map(([id, q]) => { const f = FOODS[id]; return { n: f.n, g: q, k: f.k * q / 100, p: f.p * q / 100, cb: f.cb * q / 100, gr: f.gr * q / 100 }; }),
+      items: m.out ? [{ n: m.name, g: 0, k: m.k, p: m.p, cb: m.cb, gr: m.gr }] : m.items.map(([id, q]) => { const f = FOODS[id]; return { n: f.n, g: q, k: f.k * q / 100, p: f.p * q / 100, cb: f.cb * q / 100, gr: f.gr * q / 100 }; }),
     });
     setDone(m.name);
     setTimeout(() => setDone(null), 2500);
@@ -32,8 +34,8 @@ export default function Meniu() {
   const cur = pick ? ms[pick.i].items[pick.j] : null;
 
   return (
-    <Screen>
-      <H1>Meniul tău</H1>
+    <Screen footer={<ChatBar onPress={() => router.push('/chat')} />}>
+      <TopBar title="Meniul tău" onGear={() => router.push('/setari')} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
         {plan.map((_, d) => (
           <Pressable key={d} onPress={() => setDay(d)} accessibilityRole="tab" accessibilityState={{ selected: d === day }}
@@ -52,25 +54,36 @@ export default function Meniu() {
 
       {ms.map((m, i) => {
         const chg = m.items.filter(([id, , o]) => id !== o).map(([id, , o]) => `${FOODS[id].n.toLowerCase()} în loc de ${FOODS[o].n.toLowerCase()}`);
+        const o = m.out ? OUT.find(x => x.id === m.out) : undefined;
         return (
           <Card key={i} style={{ backgroundColor: col.bg }}>
-            <Plate items={m.items} height={130} />
+            <Plate items={o ? o.plate : m.items} height={130} />
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text style={{ fontSize: 13, fontWeight: '700', color: col.muted }}>{SLOT_NAME[m.slot]}</Text>
-              <Text style={{ fontSize: 13, color: col.muted }}>{num(m.k)} kcal · {lei(m.c)}</Text>
+              <Text style={{ fontSize: 13, fontWeight: '700', color: col.muted }}>{SLOT_NAME[m.slot]}{o ? ' · din oraș' : ''}</Text>
+              <Text style={{ fontSize: 13, color: col.muted }}>{num(m.k)} kcal · {o ? '~' : ''}{lei(m.c)}</Text>
             </View>
-            <Text style={{ fontSize: 18, fontWeight: '800', color: col.ink }}>{m.name}</Text>
-            {chg.length > 0 && <Text style={{ fontSize: 13, color: col.acc, fontWeight: '700' }}>Cu {chg.join(', ')}</Text>}
-            {m.items.map(([id, q], j) => {
-              const can = options(id).length > 0;
-              return (
-                <Pressable key={j} disabled={!can} onPress={() => setPick({ i, j })} accessibilityRole="button" accessibilityHint="Alege alt aliment"
-                  style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: col.line, borderStyle: can ? 'dashed' : 'solid' }}>
-                  <Text style={{ fontSize: 16, color: col.ink }}>{fmtQ(id, q)}</Text>
-                  {can && <Text style={{ color: col.muted }}>schimbă ▾</Text>}
-                </Pressable>
-              );
-            })}
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
+              <Text style={{ flex: 1, fontSize: 18, fontWeight: '800', color: col.ink }}>{m.name}</Text>
+              <Pressable onPress={() => setRec(i)} accessibilityRole="button" accessibilityLabel={o ? 'Ce să ceri' : 'Rețetă'} hitSlop={6}
+                style={({ pressed }) => ({ minHeight: 34, paddingHorizontal: 12, borderRadius: 99, borderWidth: 1, borderColor: col.band, justifyContent: 'center', backgroundColor: pressed ? col.panel : col.bg })}>
+                <Text style={{ fontSize: 13, fontWeight: '800', color: col.band }}>{o ? 'Ce să ceri' : 'Rețetă'}</Text>
+              </Pressable>
+            </View>
+            {o ? (
+              <Text style={{ fontSize: 15, color: col.muted }}>{o.ask[0]}</Text>
+            ) : <>
+              {chg.length > 0 && <Text style={{ fontSize: 13, color: col.acc, fontWeight: '700' }}>Cu {chg.join(', ')}</Text>}
+              {m.items.map(([id, q], j) => {
+                const can = options(id).length > 0;
+                return (
+                  <Pressable key={j} disabled={!can} onPress={() => setPick({ i, j })} accessibilityRole="button" accessibilityHint="Alege alt aliment"
+                    style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: col.line, borderStyle: can ? 'dashed' : 'solid' }}>
+                    <Text style={{ fontSize: 16, color: col.ink }}>{fmtQ(id, q)}</Text>
+                    {can && <Text style={{ color: col.muted }}>schimbă ▾</Text>}
+                  </Pressable>
+                );
+              })}
+            </>}
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Btn small title="Altă masă" onPress={() => setMeal(day, i, otherMeal(profile, m, Date.now()))} style={{ flex: 1 }} />
               <Btn small kind="dark" title="Am mâncat" onPress={() => ate(i)} style={{ flex: 1 }} />
@@ -104,6 +117,38 @@ export default function Meniu() {
             </ScrollView>
           </SafeAreaView>
         )}
+      </Modal>
+      <Modal visible={rec !== null} animationType="slide" transparent onRequestClose={() => setRec(null)}>
+        <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,.35)' }} onPress={() => setRec(null)} />
+        {rec !== null && ms[rec] && (() => {
+          const m = ms[rec];
+          const o = m.out ? OUT.find(x => x.id === m.out) : undefined;
+          const r = RECIPES[m.name];
+          return (
+            <SafeAreaView edges={['bottom']} style={{ backgroundColor: col.bg, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '80%' }}>
+              <ScrollView contentContainerStyle={{ padding: 16, gap: 10 }}>
+                <Text style={{ fontSize: 13, fontWeight: '700', color: col.muted }}>{o ? 'Ce să ceri' : `Rețetă${r ? ` · ${r.min} minute` : ''}`}</Text>
+                <Text style={{ fontSize: 22, fontWeight: '800', color: col.ink }}>{m.name}</Text>
+                {o ? <>
+                  <P muted small>Cam {num(m.k)} kcal, {Math.round(m.p)} g proteine, ~{lei(m.c)}.</P>
+                  {o.ask.map((a, k) => <Text key={k} style={{ fontSize: 16, lineHeight: 23, color: col.ink }}>• {a}</Text>)}
+                </> : <>
+                  <Text style={{ fontSize: 15, fontWeight: '800', color: col.ink }}>Ai nevoie de</Text>
+                  {m.items.map(([id, q], k) => <Text key={k} style={{ fontSize: 16, color: col.ink }}>• {fmtQ(id, q)}</Text>)}
+                  <Text style={{ fontSize: 15, fontWeight: '800', color: col.ink, marginTop: 6 }}>Cum faci</Text>
+                  {(r?.steps ?? ['Gătește alimentele cum obișnuiești, cu cât mai puțin ulei.']).map((st, k) => (
+                    <View key={k} style={{ flexDirection: 'row', gap: 10 }}>
+                      <Text style={{ fontSize: 16, fontWeight: '800', color: col.band, width: 20 }}>{k + 1}.</Text>
+                      <Text style={{ flex: 1, fontSize: 16, lineHeight: 23, color: col.ink }}>{st}</Text>
+                    </View>
+                  ))}
+                  <P small muted>Cantitățile sunt pentru o porție, calculate pentru ținta ta. Dacă ai înlocuit un aliment, folosește-l pe cel nou în loc.</P>
+                </>}
+                <Btn title="Închide" onPress={() => setRec(null)} />
+              </ScrollView>
+            </SafeAreaView>
+          );
+        })()}
       </Modal>
     </Screen>
   );

@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import { Btn, Card, col, H2, Icon, MacroBar, P, Ring, s, Screen } from '@/components/ui';
+import { Btn, Card, ChatBar, col, H2, Icon, MacroBar, P, Ring, s, Screen, TopBar } from '@/components/ui';
 import { GOALS, Slot, SLOT_NAME } from '@/lib/foods';
 import { num } from '@/lib/nutrition';
 import { runAnalysis } from '@/lib/runAnalysis';
@@ -41,12 +41,12 @@ export default function Azi() {
   const bySlot = (['mic', 'pranz', 'cina', 'gust'] as Slot[]).map(sl => ({ sl, es: list.filter(e => e.slot === sl) })).filter(x => x.es.length);
 
   return (
-    <Screen>
+    <Screen footer={<ChatBar onPress={() => router.push('/chat')} />}>
+      <TopBar title="Jurnal" sub={GOALS[profile.goal ?? 'keep'].t} onGear={() => router.push('/setari')} />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Btn small title="‹" onPress={() => setDate(addDays(date, -1))} />
         <View style={{ alignItems: 'center' }}>
           <Text style={{ fontSize: 22, fontWeight: '800', color: col.ink }}>{label(date)}</Text>
-          <Text style={{ fontSize: 13, color: col.muted }}>{GOALS[profile.goal ?? 'keep'].t}</Text>
         </View>
         <Btn small title="›" disabled={isToday} onPress={() => setDate(addDays(date, 1))} />
       </View>

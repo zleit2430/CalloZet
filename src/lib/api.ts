@@ -15,6 +15,33 @@ export class AnalyzeError extends Error {
   constructor(public code: 'no_server' | 'network' | 'server' | 'rate_limited', msg: string) { super(msg); }
 }
 
+async function post(path: string, body: unknown): Promise<Response> {
+  if (!API_URL) throw new AnalyzeError('no_server', 'Serverul nu e configurat încă.');
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL.replace(/\/$/, '')}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(APP_TOKEN ? { 'x-app-token': APP_TOKEN } : {}) },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new AnalyzeError('network', 'Nu am putut ajunge la server. Verifică internetul.');
+  }
+  if (res.status === 429) throw new AnalyzeError('rate_limited', 'Prea multe cereri într-un timp scurt. Încearcă din nou peste un minut.');
+  if (!res.ok) throw new AnalyzeError('server', 'Serverul nu a putut răspunde. Încearcă din nou.');
+  return res;
+}
+
+export interface ChatContext {
+  goal: string; kcalTarget: number; protTarget: number; kcalLeft: number; protLeft: number; budget: number;
+  lunch: string; avoid: string[]; liked: string[]; disliked: string[]; eatenToday: string[]; planToday: string[]; time: string;
+}
+export async function chatNutri(history: { role: 'user' | 'assistant'; text: string }[], ctx: ChatContext): Promise<string> {
+  const res = await post('/chat', { messages: history.slice(-20), ctx });
+  const r = (await res.json()) as { reply?: unknown };
+  return String(r.reply ?? '').slice(0, 2000);
+}
+
 export async function analyzeFood(input: { imageBase64?: string; text?: string }, ctx: AnalyzeContext): Promise<AnalyzeResult> {
   if (!API_URL) throw new AnalyzeError('no_server', 'Serverul pentru analiză nu e configurat încă.');
   let res: Response;

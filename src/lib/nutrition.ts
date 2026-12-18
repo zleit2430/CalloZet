@@ -1,4 +1,4 @@
-import { CROSS, FOODS, GoalId, Slot, TEMPLATES, Template } from './foods';
+import { CROSS, FOODS, GoalId, OUT, Slot, TEMPLATES, Template } from './foods';
 
 export interface Profile {
   goal: GoalId | null;
@@ -10,9 +10,11 @@ export interface Profile {
   pace: 'slow' | 'mod';
   budget: number;
   dislike: string;
+  lunch: 'oras' | 'acasa';
+  onboarded: boolean;
 }
 
-export const DEFAULT_PROFILE: Profile = { goal: null, sex: 'm', age: 32, kg: 92, cm: 178, act: 1.375, pace: 'mod', budget: 28, dislike: '' };
+export const DEFAULT_PROFILE: Profile = { goal: null, sex: 'm', age: 32, kg: 92, cm: 178, act: 1.375, pace: 'mod', budget: 45, dislike: '', lunch: 'oras', onboarded: false };
 
 // Limitele cerute pentru câmpurile scrise de mână
 export const LIMITS = {
@@ -97,12 +99,24 @@ function substitute(id: string, q: number, bad: Set<string>): [string, number] |
 
 /* ---------- mese și meniu ---------- */
 export type Item = [id: string, grams: number, orig: string];
-export interface Meal { name: string; slot: Slot; f: number; items: Item[]; k: number; p: number; cb: number; gr: number; c: number }
+export interface Meal { name: string; slot: Slot; f: number; items: Item[]; k: number; p: number; cb: number; gr: number; c: number; out?: string }
 
 export function mealOf(name: string, slot: Slot, f: number, items: Item[]): Meal {
   let k = 0, p = 0, cb = 0, gr = 0, c = 0;
   for (const [id, q] of items) { const x = FOODS[id]; k += (x.k * q) / 100; p += (x.p * q) / 100; cb += (x.cb * q) / 100; gr += (x.gr * q) / 100; c += (x.pr * q) / 1000; }
   return { name, slot, f, items, k, p, cb, gr, c };
+}
+
+export function outMeal(id: string, slot: Slot, f: number): Meal {
+  const o = OUT.find(x => x.id === id)!;
+  return { name: o.n, slot, f, items: [], k: o.k, p: o.p, cb: o.cb, gr: o.gr, c: o.pr, out: o.id };
+}
+function pickOut(target: number, bad: Set<string>, avoid: Set<string>, r: () => number, slot: Slot, f: number): Meal {
+  const ok = OUT.filter(o => !o.plate.some(([id]) => bad.has(id)) && !avoid.has(o.id) && !avoid.has(o.n));
+  // aproape de caloriile mesei, cu cât mai multă proteină (pizza rămâne o variantă, dar mai rar)
+  const sc = (o: (typeof OUT)[number]) => Math.abs(o.k - target) / target - (o.p * 4) / o.k;
+  const list = (ok.length ? ok : OUT).slice().sort((a, b) => sc(a) - sc(b)).slice(0, 3);
+  return outMeal(list[Math.floor(r() * list.length)].id, slot, f);
 }
 
 function build(t: Template, target: number, slot: Slot, f: number, bad: Set<string>): Meal {
@@ -125,18 +139,20 @@ export function rng(seed: number) {
   return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
 }
 
-export function makePlan(p: Profile, seed: number): Meal[][] {
+export function makePlan(p: Profile, seed: number, nope: Set<string> = new Set()): Meal[][] {
   const t = targets(p), r = rng(seed), { bad } = parseDislike(p.dislike), g = p.goal ?? 'keep';
   const pick = <T,>(a: T[]) => a[Math.floor(r() * a.length)];
   const plan: Meal[][] = [];
   let prev = new Set<string>();
+  const outs: string[] = []; // prânzurile din oraș din ultimele zile, ca să nu se repete prea des
   for (let d = 0; d < 7; d++) {
     let best: { ms: Meal[]; score: number } | null = null;
     for (let n = 0; n < 40; n++) {
       const used = new Set<string>();
       const ms = slots(g).map(([s, f]) => {
+        if (s === 'pranz' && p.lunch === 'oras') return pickOut(t.kcal * f, bad, new Set([...prev, ...nope, ...outs.slice(-3)]), r, s, f);
         let tp: Template, i = 0;
-        do { tp = pick(TEMPLATES[s]); i++; } while ((used.has(tp[0]) || (prev.has(tp[0]) && s !== 'gust')) && i < 12);
+        do { tp = pick(TEMPLATES[s]); i++; } while ((used.has(tp[0]) || nope.has(tp[0]) || (prev.has(tp[0]) && s !== 'gust')) && i < 12);
         used.add(tp[0]);
         return build(tp, t.kcal * f, s, f, bad);
       });
@@ -146,12 +162,14 @@ export function makePlan(p: Profile, seed: number): Meal[][] {
     }
     plan.push(best!.ms);
     prev = new Set(best!.ms.map(m => m.name));
+    best!.ms.forEach(m => m.out && outs.push(m.out));
   }
   return plan;
 }
 
 export function otherMeal(p: Profile, m: Meal, seed: number): Meal {
   const t = targets(p), { bad } = parseDislike(p.dislike), r = rng(seed);
+  if (m.out) return pickOut(t.kcal * m.f, bad, new Set([m.out]), r, m.slot, m.f);
   const opts = TEMPLATES[m.slot].filter(x => x[0] !== m.name).map(x => build(x, t.kcal * m.f, m.slot, m.f, bad)).sort((a, b) => a.c - b.c);
   return opts[Math.floor(r() * Math.min(3, opts.length))];
 }

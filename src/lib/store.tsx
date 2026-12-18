@@ -13,7 +13,10 @@ export interface Analysis {
   items: (FoodLine & { g0: number })[]; verdict?: string; tips?: string[]; slot: Slot;
 }
 
-const PK = 'profil-v1', PLK = 'plan-v1', JK = (d: string) => 'jurnal-' + d;
+const PK = 'profil-v1', PLK = 'plan-v1', TK = 'gusturi-v1', CK = 'chat-v1', JK = (d: string) => 'jurnal-' + d;
+
+export interface ChatMsg { role: 'user' | 'assistant'; text: string; t: number; ask?: string }
+export type Taste = Record<string, 'da' | 'nu'>;
 
 export const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 export const addDays = (s: string, n: number) => { const [y, m, d] = s.split('-').map(Number); const x = new Date(y, m - 1, d + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
@@ -30,11 +33,13 @@ interface Ctx {
   removeEntry: (d: string, id: string) => Promise<Entry | undefined>;
   restoreEntry: (d: string, e: Entry) => Promise<void>;
   analysis: Analysis | null; setAnalysis: React.Dispatch<React.SetStateAction<Analysis | null>>;
+  taste: Taste; rate: (name: string, v: 'da' | 'nu') => void;
+  chat: ChatMsg[]; pushChat: (m: ChatMsg) => void; clearChat: () => void;
 }
 const C = createContext<Ctx | null>(null);
 export const useApp = () => { const c = useContext(C); if (!c) throw new Error('useApp în afara AppProvider'); return c; };
 
-const PLAN_KEYS: (keyof Profile)[] = ['goal', 'sex', 'age', 'kg', 'cm', 'act', 'pace', 'budget', 'dislike'];
+const PLAN_KEYS: (keyof Profile)[] = ['goal', 'sex', 'age', 'kg', 'cm', 'act', 'pace', 'budget', 'dislike', 'lunch'];
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
@@ -43,17 +48,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [seed, setSeed] = useState(() => Date.now() % 100000 || 1);
   const [days, setDays] = useState<Record<string, Entry[]>>({});
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
+  const [taste, setTaste] = useState<Taste>({});
+  const [chat, setChat] = useState<ChatMsg[]>([]);
   const daysRef = useRef(days); daysRef.current = days;
+  const tasteRef = useRef(taste); tasteRef.current = taste;
+  const nope = () => new Set(Object.keys(tasteRef.current).filter(k => tasteRef.current[k] === 'nu'));
 
   useEffect(() => {
     (async () => {
       try {
-        const [p, pl] = await Promise.all([AsyncStorage.getItem(PK), AsyncStorage.getItem(PLK)]);
+        const [p, pl, ta, ch] = await Promise.all([AsyncStorage.getItem(PK), AsyncStorage.getItem(PLK), AsyncStorage.getItem(TK), AsyncStorage.getItem(CK)]);
+        if (ta) { setTaste(JSON.parse(ta)); tasteRef.current = JSON.parse(ta); }
+        if (ch) setChat(JSON.parse(ch));
         const prof = p ? { ...DEFAULT_PROFILE, ...JSON.parse(p) } : DEFAULT_PROFILE;
         setP(prof);
         const saved = pl ? JSON.parse(pl) : null;
         if (saved?.plan?.length) { setPlan(saved.plan); setSeed(saved.seed); }
-        else if (prof.goal) setPlan(makePlan(prof, seed));
+        else if (prof.goal) setPlan(makePlan(prof, seed, nope()));
       } catch { /* pornește cu valorile implicite */ }
       setReady(true);
     })();
@@ -66,7 +77,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const next = { ...prev, ...part };
       AsyncStorage.setItem(PK, JSON.stringify(next)).catch(() => {});
       if (next.goal && PLAN_KEYS.some(k => part[k] !== undefined && part[k] !== prev[k])) {
-        const pl = makePlan(next, seed); setPlan(pl); savePlan(pl, seed);
+        const pl = makePlan(next, seed, nope()); setPlan(pl); savePlan(pl, seed);
       }
       return next;
     });
@@ -75,7 +86,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const regen = useCallback(() => {
     const s = (seed + 7919) % 2147483647 || 1;
     setSeed(s);
-    const pl = makePlan(profile, s); setPlan(pl); savePlan(pl, s);
+    const pl = makePlan(profile, s, nope()); setPlan(pl); savePlan(pl, s);
   }, [seed, profile]);
 
   const setMeal = useCallback((d: number, i: number, m: Meal) => {
@@ -113,8 +124,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     await writeDay(d, [...cur, e].sort((a, b) => a.t - b.t));
   }, [loadDay]);
 
+  const rate = useCallback((name: string, v: 'da' | 'nu') => {
+    setTaste(prev => { const n = { ...prev, [name]: v }; AsyncStorage.setItem(TK, JSON.stringify(n)).catch(() => {}); return n; });
+  }, []);
+  const pushChat = useCallback((m: ChatMsg) => {
+    setChat(prev => { const n = [...prev, m].slice(-60); AsyncStorage.setItem(CK, JSON.stringify(n)).catch(() => {}); return n; });
+  }, []);
+  const clearChat = useCallback(() => { setChat([]); AsyncStorage.removeItem(CK).catch(() => {}); }, []);
+
   const tgt = useMemo(() => targets(profile), [profile]);
 
-  const value: Ctx = { ready, profile, tgt, setProfile, plan, regen, setMeal, days, loadDay, addEntry, removeEntry, restoreEntry, analysis, setAnalysis };
+  const value: Ctx = { ready, profile, tgt, setProfile, plan, regen, setMeal, days, loadDay, addEntry, removeEntry, restoreEntry, analysis, setAnalysis, taste, rate, chat, pushChat, clearChat };
   return <C.Provider value={value}>{children}</C.Provider>;
 }

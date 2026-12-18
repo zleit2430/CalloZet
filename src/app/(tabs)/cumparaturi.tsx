@@ -1,5 +1,6 @@
 import { Share, Text, View } from 'react-native';
-import { Btn, Card, col, H1, H2, P, Screen } from '@/components/ui';
+import { router } from 'expo-router';
+import { Btn, Card, col, H2, P, Screen, TopBar } from '@/components/ui';
 import { FOODS, SWAPS } from '@/lib/foods';
 import { fmtAmt, lei } from '@/lib/nutrition';
 import { useApp } from '@/lib/store';
@@ -11,12 +12,15 @@ export default function Cumparaturi() {
   plan.flat().forEach(m => m.items.forEach(([id, q]) => { tot[id] = (tot[id] || 0) + q; }));
   const rows = Object.entries(tot).map(([id, q]) => ({ id, q, c: FOODS[id].pr * q / 1000 })).sort((a, b) => b.c - a.c);
   const sum = rows.reduce((a, r) => a + r.c, 0);
+  const outs = plan.flat().filter(m => m.out);
+  const outSum = outs.reduce((a, m) => a + m.c, 0);
   const share = () => Share.share({ message: 'Lista de cumpărături (7 zile)\n' + rows.map(r => `- ${FOODS[r.id].n}: ${fmtAmt(r.id, r.q)} (~${lei(r.c)})`).join('\n') + `\nTotal: ~${lei(sum)}` }).catch(() => {});
 
   return (
     <Screen>
-      <H1>Cumpărături</H1>
-      <P muted>Pentru tot meniul de 7 zile: {lei(sum)}, adică {lei(sum / 7)} pe zi. Uleiul și cerealele țin mai mult, deci săptămâna următoare costă mai puțin.</P>
+      <TopBar title="Cumpărături" onGear={() => router.push('/setari')} />
+      <P muted>Pentru mesele gătite acasă, 7 zile: {lei(sum)}. Uleiul și cerealele țin mai mult, deci săptămâna următoare costă mai puțin.</P>
+      {outs.length > 0 && <P muted>Plus {outs.length} prânzuri cumpărate din oraș, cam {lei(outSum)} în total.</P>}
       <Card style={{ gap: 0 }}>
         {rows.map(r => (
           <View key={r.id} style={{ flexDirection: 'row', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: col.line, gap: 8 }}>

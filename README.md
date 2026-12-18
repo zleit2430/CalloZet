@@ -31,3 +31,15 @@ Profilul, meniul și jurnalul se salvează doar pe telefon. Pozele se trimit la 
 - Istoric pe săptămână și grafice
 - Temă întunecată
 - Publicare în App Store și Google Play (cu EAS Build)
+
+## Model AI local (opțional)
+
+Serverul poate folosi, în loc de Claude, un model open-source rulat cu [Ollama](https://ollama.com), ca să nu plătești pe fiecare cerere:
+
+```
+ollama pull qwen2.5vl:7b
+cd server
+AI_PROVIDER=ollama OLLAMA_MODEL=qwen2.5vl:7b node index.js
+```
+
+`OLLAMA_URL` (implicit `http://127.0.0.1:11434`) arată unde rulează Ollama. Modelele locale greșesc mai des la recunoașterea mâncării din poze decât Claude, iar pe un server au nevoie de placă video.
